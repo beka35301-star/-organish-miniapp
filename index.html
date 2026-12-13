@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O‘RGANISH — Ta’lim platformasi</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#19243a;text-align:center}
+h1{margin:0;color:#65d6ff}
+main{padding:16px;max-width:800px;margin:auto}
+.card{background:#202c43;padding:18px;margin:12px 0;border-radius:15px}
+button{background:#1689d4;color:white;border:0;padding:12px 17px;
+border-radius:10px;font-size:16px;margin:5px;cursor:pointer}
+button:hover{background:#0868aa}
+.option{display:block;width:100%;text-align:left;background:#34435e}
+.small{color:#b7c6da}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 O‘RGANISH</h1>
+<p>Bilim olish platformasi</p>
+</header>
+<main>
+<section id="home">
+<h2>Fanlarni tanlang</h2>
+<div id="subjects"></div>
+</section>
+
+<section id="course" class="hidden">
+<button onclick="goHome()">⬅ Orqaga</button>
+<h2 id="subjectTitle"></h2>
+<div id="lessons"></div>
+<button onclick="resetSubject()">🔄 Asliga qaytarish</button>
+</section>
+
+<section id="lesson" class="hidden">
+<button onclick="backCourse()">⬅ Orqaga</button>
+<h2 id="lessonTitle"></h2>
+<div class="card" id="lessonText"></div>
+<div id="quiz"></div>
+<p id="result"></p>
+</section>
+</main>
+
+<script>
+const data={
+"Ona tili":[
+["Alifbo","O‘zbek alifbosida 29 ta harf mavjud. Harflar unli va undosh tovushlarni ifodalaydi.","O‘zbek alifbosida nechta harf bor?",["26 ta","29 ta","30 ta"],1],
+["So‘z va bo‘g‘in","So‘z bir yoki bir nechta bo‘g‘indan tashkil topadi.","Bo‘g‘in nimadan hosil bo‘ladi?",["Unli tovushdan","Faqat undoshdan","Belgidan"],0],
+["Gap","Gap tugallangan fikrni bildiradi. Gap bosh harf bilan boshlanadi.","Gap qanday fikrni bildiradi?",["Tugallangan fikrni","Faqat tovushni","Harfni"],0]
+],
+"Adabiyot":[
+["Ertak","Ertak — xalq og‘zaki ijodining qadimiy janri.","Ertak qaysi ijod turiga kiradi?",["Xalq og‘zaki ijodi","Ilmiy maqola","Xat"],0],
+["She’r","She’r ohangdor va badiiy ifodali asardir.","She’rning muhim belgisi qaysi?",["Ohangdorlik","Jadval","Hisob"],0],
+["Maqol","Maqol xalq donoligini qisqa ifodalaydi.","Maqol nimani ifodalaydi?",["Xalq donoligini","Faqat raqamni","Manzilni"],0]
+],
+"Ingliz tili":[
+["Greetings","Hello means salom. Good morning means xayrli tong.","'Hello' tarjimasi?",["Salom","Xayr","Rahmat"],0],
+["Numbers","One — 1, two — 2, three — 3.","Two nechani bildiradi?",["1","2","3"],1],
+["Pronouns","I — men, you — siz, he — u (erkak).","'I' tarjimasi?",["Men","Sen","U"],0]
+],
+"Rus tili":[
+["Приветствие","Здравствуйте — salomlashishning hurmatli shakli.","Здравствуйте nimani anglatadi?",["Salom","Xayr","Rahmat"],0],
+["Числа","Один — 1, два — 2, три — 3.","Два nechani bildiradi?",["1","2","3"],1],
+["Местоимения","Я — men, ты — sen, он — u.","Я tarjimasi?",["Men","Sen","U"],0]
+],
+"Matematika":[
+["Qo‘shish","Qo‘shish — sonlarni birlashtirish amali. 2+3=5.","4+3 nechaga teng?",["6","7","8"],1],
+["Ayirish","Ayirish — sondan boshqa sonni kamaytirish. 8−3=5.","9−4 nechaga teng?",["4","5","6"],1],
+["Ko‘paytirish","Ko‘paytirish — bir xil qo‘shiluvchilar yig‘indisi. 3×2=6.","4×2 nechaga teng?",["6","8","10"],1]
+],
+"Biologiya":[
+["Tirik organizmlar","O‘simliklar, hayvonlar va mikroorganizmlar tirik organizmlardir.","Qaysi biri tirik organizm?",["Tosh","Daraxt","Suv"],1],
+["O‘simliklar","O‘simliklar o‘sishi uchun suv, yorug‘lik va havo kerak.","O‘simlikka nima kerak?",["Suv","Plastik","Temir"],0],
+["Inson tanasi","Yurak qonni tana bo‘ylab haydaydi.","Qon aylanishida qaysi a’zo muhim?",["Yurak","Soch","Tirnoq"],0]
+],
+"Kimyo":[
+["Moddalar","Atrofimizdagi jismlar turli moddalardan tashkil topgan.","Suv qanday modda?",["Modda","Tovush","Yorug‘lik"],0],
+["Atom","Atom moddaning tuzilishidagi juda kichik zarrachadir.","Atom nima?",["Zarracha","Sayyora","O‘simlik"],0],
+["Element","Kimyoviy element bir xil proton soniga ega atomlardan tashkil topadi.","Kislorod nima?",["Element","Hayvon","Aralashma"],0]
+],
+"Tarix":[
+["Tarix fani","Tarix insoniyatning o‘tmishini o‘rganadi.","Tarix nimani o‘rganadi?",["O‘tmishni","Faqat kelajakni","Faqat matematikani"],0],
+["Manbalar","Tarixiy manbalar yozma, moddiy va og‘zaki bo‘lishi mumkin.","Qadimiy tanga qanday manba?",["Moddiy","Og‘zaki","Musiqiy"],0],
+["Qadimgi dunyo","Qadimgi sivilizatsiyalar daryo vodiylarida rivojlangan.","Qadimgi Misr qaysi daryo bo‘yida rivojlangan?",["Nil","Amudaryo","Volga"],0]
+]
+};
+
+let current="";
+let selected=0;
+let progress=JSON.parse(localStorage.getItem("organishProgress")||"{}");
+
+function save(){
+ localStorage.setItem("organishProgress",JSON.stringify(progress));
+}
+function show(id){
+ ["home","course","lesson"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+function renderHome(){
+ let box=document.getElementById("subjects");
+ box.innerHTML="";
+ Object.keys(data).forEach(name=>{
+  let done=progress[name]?.length||0;
+  box.innerHTML+=`<div class="card">
+  <h3>${name}</h3><p class="small">Bajarilgan darslar: ${done}/3</p>
+  <button onclick="openCourse('${name}')">Darslarni ochish</button></div>`;
+ });
+}
+function openCourse(name){
+ current=name;
+ document.getElementById("subjectTitle").textContent=name;
+ let box=document.getElementById("lessons");
+ box.innerHTML="";
+ data[name].forEach((lesson,i)=>{
+  let done=(progress[name]||[]).includes(i);
+  box.innerHTML+=`<div class="card"><h3>${i+1}. ${lesson[0]}</h3>
+  <p>${done?"✅ Bajarilgan":"📖 Yangi dars"}</p>
+  <button onclick="openLesson(${i})">Darsni ochish</button></div>`;
+ });
+ show("course");
+}
+function openLesson(i){
+ selected=i;
+ let l=data[current][i];
+ document.getElementById("lessonTitle").textContent=l[0];
+ document.getElementById("lessonText").textContent=l[1];
+ document.getElementById("result").textContent="";
+ let q=document.getElementById("quiz");
+ q.innerHTML="<h3>"+l[2]+"</h3>";
+ l[3].forEach((v,n)=>{
+  q.innerHTML+=`<button class="option" onclick="answer(${n})">${v}</button>`;
+ });
+ show("lesson");
+}
+function answer(n){
+ let l=data[current][selected];
+ if(n===l[4]){
+  document.getElementById("result").textContent="✅ To‘g‘ri javob! Dars bajarildi.";
+  if(!progress[current])progress[current]=[];
+  if(!progress[current].includes(selected))progress[current].push(selected);
+  save();
+  if(Object.keys(data).every(s=>(progress[s]||[]).length===3)){
+   document.getElementById("result").textContent+=" 🏆 Siz eng yaxshi o‘quvchi bo‘ldingiz!";
+  }
+ }else{
+  document.getElementById("result").textContent="❌ Noto‘g‘ri. Yana urinib ko‘ring.";
+ }
+}
+function backCourse(){openCourse(current)}
+function goHome(){renderHome();show("home")}
+function resetSubject(){
+ if(confirm("Bu fan bo‘yicha natijalarni boshidan boshlaysizmi?")){
+  progress[current]=[];save();openCourse(current);
+ }
+}
+renderHome();
+</script>
+</body>
+</html>

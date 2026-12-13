@@ -6,31 +6,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>O‘RGANISH — Ta'lim platformasi</title>
 <style>
+:root{--ink:#14213d;--muted:#64748b;--blue:#315ee8;--surface:#fff;--line:#e7edf7;--bg:#f4f7fc}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
-header{background:#173b70;color:white;padding:22px;text-align:center}
-header h1{margin:0}
-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px;background:white;position:sticky;top:0}
-button,select{border:0;border-radius:9px;padding:12px;background:#2463b5;color:white;font-size:14px;cursor:pointer}
-button:hover{opacity:.85}
-main{max-width:900px;margin:20px auto;padding:12px}
-.card{background:white;padding:18px;margin:12px 0;border-radius:14px;box-shadow:0 3px 12px #0001}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 10% 0%,#e4edff 0,transparent 32%),var(--bg);color:var(--ink);line-height:1.55}
+header{position:relative;overflow:hidden;text-align:left;color:#fff;padding:38px max(22px,calc((100% - 900px)/2));background:linear-gradient(120deg,#142d63 0%,#315ee8 58%,#18a6a6 120%);isolation:isolate}
+header:before,header:after{content:"";position:absolute;border-radius:50%;background:#ffffff12;z-index:-1}
+header:before{width:260px;height:260px;right:7%;top:-145px}
+header:after{width:170px;height:170px;right:25%;bottom:-120px}
+header h1{margin:0;font-size:clamp(28px,6vw,42px);letter-spacing:-1.5px;font-weight:850}
+header p{margin:8px 0 0;color:#e3edff;font-size:15px;max-width:520px}
+nav{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;padding:12px 16px;background:#ffffffed;backdrop-filter:blur(14px);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);box-shadow:0 8px 24px #23395b0a}
+button,select{border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(135deg,var(--blue),#4779f5);color:white;font-size:14px;font-weight:700;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;box-shadow:0 5px 14px #315ee826}
+button:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 8px 18px #315ee833}
+button:active{transform:translateY(0)}
+button:focus-visible,select:focus-visible{outline:3px solid #8bb4ff;outline-offset:3px}
+main{max-width:940px;margin:26px auto;padding:0 16px 42px}
+.card{background:var(--surface);padding:22px;margin:14px 0;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 34px #1b37650b}
+.card h2{margin:0 0 14px;font-size:22px;letter-spacing:-.45px}
 .card h3{margin-top:0}
-.option{display:block;width:100%;margin:8px 0;text-align:left;background:#e8eff9;color:#173b70}
-.option.correct{background:#b8f0c8}
-.option.wrong{background:#ffd0d0}
-.muted{color:#64748b}
-.stat{font-size:25px;font-weight:bold;color:#2463b5}
-.progress{height:12px;background:#e2e8f0;border-radius:20px;overflow:hidden}
-.progress div{height:100%;background:#16a34a}
+#subjects{display:flex;flex-wrap:wrap;gap:9px}
+#subjects button{background:#edf3ff;color:#2449a7;border:1px solid #dce7ff;box-shadow:none}
+#subjects button:hover{background:#dfeaff;box-shadow:0 5px 14px #315ee81a}
+#lessons>button{margin:5px!important;background:#f0f5ff;color:#25499f;border:1px solid #dce7ff;box-shadow:none}
+#lessons>button:hover{background:#e2ecff}
+.option{display:block;width:100%;margin:9px 0;text-align:left;background:#f4f7fd;color:#1e3a70;border:1px solid #e2eaf8;box-shadow:none}
+.option:hover{background:#eaf1ff}
+.option.correct{background:#dcfce7;color:#166534;border-color:#a7f3c0}
+.option.wrong{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+.muted{color:var(--muted)}
+.stat{font-size:30px;font-weight:850;color:var(--blue);letter-spacing:-1px}
+.progress{height:10px;background:#e9eef7;border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:linear-gradient(90deg,#315ee8,#19b7a5);border-radius:20px}
+select{margin:5px 5px 5px 0;min-width:150px}
 .hidden{display:none}
+#quiz .card{border-top:4px solid var(--blue)}
+#feedback{font-weight:700}
+@media(max-width:600px){header{padding:30px 20px}nav{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}nav button{white-space:nowrap;padding:10px 13px;font-size:13px}main{margin:16px auto;padding:0 12px 30px}.card{padding:17px;border-radius:17px}.card h2{font-size:20px}#subjects button{flex:1 1 calc(50% - 9px)}select{width:100%;margin:6px 0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <header>
 <h1>📚 O‘RGANISH</h1>
-<p>Bilim oling, test ishlang va natijangizni kuzating!</p>
+<p>Bilim oling, yangi mavzularni o‘rganing va natijalaringizni bir joyda kuzating.</p>
 </header>
 
 <nav>
@@ -180,6 +200,9 @@ document.getElementById("quiz").innerHTML=`
 <div class="card">
 <h2>${currentLesson.title}</h2>
 <p>${currentLesson.rule}</p>
+<div id="aiLesson" class="muted" style="white-space:pre-wrap;margin:14px 0;padding:14px;background:#f2f6ff;border-radius:14px">🤖 AI dars tayyorlanmoqda...</div>
+<button id="aiQuizBtn" type="button">🤖 Shu mavzudan AI test tuzish</button>
+<div id="aiQuizResult" style="white-space:pre-wrap;margin:14px 0"></div>
 <h3>${currentLesson.q}</h3>
 <div id="answers"></div>
 <p id="feedback"></p>
@@ -191,6 +214,28 @@ b.textContent=answer;
 b.onclick=()=>checkAnswer(i,b);
 document.getElementById("answers").appendChild(b);
 });
+const aiLessonBox=document.getElementById("aiLesson");
+if(typeof window.organishAI==="function"){
+window.organishAI(currentLesson.title,"lesson",subject,"Umumiy")
+.then(result=>{aiLessonBox.textContent="🤖 AI tushuntirishi:\\n"+result;})
+.catch(error=>{aiLessonBox.textContent="AI darsini olishda xatolik: "+error.message;});
+}else{
+aiLessonBox.textContent="AI xizmati yuklanmagan. Sahifani yangilang.";
+}
+document.getElementById("aiQuizBtn").onclick=async()=>{
+const btn=document.getElementById("aiQuizBtn");
+const resultBox=document.getElementById("aiQuizResult");
+btn.disabled=true;btn.textContent="AI test tuzmoqda...";
+resultBox.textContent="";
+try{
+const result=await window.organishAI(currentLesson.title,"quiz",subject,"Umumiy");
+resultBox.textContent="🤖 AI TESTLARI\\n\\n"+result;
+}catch(error){
+resultBox.textContent="AI testini yaratishda xatolik: "+error.message;
+}finally{
+btn.disabled=false;btn.textContent="🤖 Shu mavzudan AI test tuzish";
+}
+};
 }
 
 function checkAnswer(i,button){
@@ -297,7 +342,7 @@ alert("Avval kamida bitta mavzuni tugating.");
 return;
 }
 try{
-if(!window.PptxGenJS){
+if(typeof pptxgen === "undefined"){
 await new Promise((resolve,reject)=>{
 let s=document.createElement("script");
 s.src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js";

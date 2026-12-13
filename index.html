@@ -325,6 +325,38 @@ console.error(e);
 }
 
 init();
+</script><script>
+const ORGANISH_AI_SERVER =
+  "https://organish-ai-server.onrender.com";
+
+async function organishAI(topic, type = "lesson", subject = "Umumiy fan", grade = "Umumiy") {
+  const response = await fetch(
+    ORGANISH_AI_SERVER + "/api/generate",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        topic: topic,
+        type: type,
+        subject: subject,
+        grade: grade,
+        count: 5
+      })
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "AI xatoligi");
+  }
+
+  return data.result;
+}
+
+window.organishAI = organishAI;
 </script>
 </body>
 </html>

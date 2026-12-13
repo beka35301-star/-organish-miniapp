@@ -365,50 +365,69 @@ ${weak.length?weak.map(x=>"<p>• "+x+"</p>").join(""):"Barcha mavzular bajarild
 </div>`;
 }
 
+async function loadPptxLibrary(){
+ if(window.PptxGenJS) return window.PptxGenJS;
+ const urls=[
+  "https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs/dist/pptxgen.bundle.js",
+  "https://unpkg.com/pptxgenjs/dist/pptxgen.bundle.js"
+ ];
+ let lastError;
+ for(const url of urls){
+  try{
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src=url;
+    script.async=true;
+    script.onload=resolve;
+    script.onerror=()=>reject(new Error("Kutubxona manbasi ochilmadi"));
+    document.head.appendChild(script);
+   });
+   if(window.PptxGenJS) return window.PptxGenJS;
+   throw new Error("PptxGenJS global obyekti topilmadi");
+  }catch(err){lastError=err;}
+ }
+ throw lastError||new Error("PowerPoint kutubxonasi yuklanmadi");
+}
+
 async function makePPT(){
-const allLessons=[];
-Object.keys(data).forEach(subject=>{
-data[subject].forEach((lesson,index)=>{
-allLessons.push({subject,index,...lesson});
-});
-});
-try{
-if(!window.PptxGenJS){
-await new Promise((resolve,reject)=>{
-const script=document.createElement("script");
-script.src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js";
-script.onload=resolve;
-script.onerror=()=>reject(new Error("PowerPoint kutubxonasini yuklab bo‘lmadi. Internetni tekshiring."));
-document.head.appendChild(script);
-});
-}
-if(!window.PptxGenJS) throw new Error("PowerPoint kutubxonasi ishga tushmadi.");
-const pptx=new window.PptxGenJS();
-pptx.layout="LAYOUT_WIDE";
-pptx.author="O‘RGANISH";
-pptx.subject="O‘quv darslari";
-pptx.title="O‘RGANISH — Dars materiallari";
-pptx.company="O‘RGANISH";
-let cover=pptx.addSlide();
-cover.background={color:"142D63"};
-cover.addText("O‘RGANISH",{x:1,y:1.5,w:11,h:1,fontSize:38,bold:true,color:"FFFFFF",align:"center"});
-cover.addText("Fanlar bo‘yicha dars materiallari",{x:1,y:2.65,w:11,h:.7,fontSize:23,color:"E3EDFF",align:"center"});
-cover.addText(allLessons.length+" ta mavzu",{x:1,y:3.55,w:11,h:.5,fontSize:17,color:"BBD0FF",align:"center"});
-allLessons.forEach(item=>{
-const slide=pptx.addSlide();
-slide.addText(item.subject+" — "+item.title,{x:.55,y:.4,w:12,h:.75,fontSize:25,bold:true,color:"173B70",breakLine:false});
-slide.addShape(pptx.ShapeType.line,{x:.6,y:1.25,w:12,h:0,line:{color:"315EE8",width:1.5}});
-slide.addText("Mavzu haqida",{x:.7,y:1.55,w:11.5,h:.35,fontSize:15,bold:true,color:"315EE8"});
-slide.addText(item.rule,{x:.7,y:1.95,w:11.5,h:1.65,fontSize:19,color:"26354D",breakLine:false,fit:"shrink"});
-slide.addText("Mustahkamlash savoli",{x:.7,y:3.95,w:11.5,h:.35,fontSize:15,bold:true,color:"315EE8"});
-slide.addText(item.q,{x:.7,y:4.35,w:11.5,h:.65,fontSize:19,bold:true,color:"26354D",fit:"shrink"});
-slide.addText("To‘g‘ri javob: "+item.a[item.correct],{x:.7,y:5.25,w:11.5,h:.55,fontSize:17,bold:true,color:"16804A",fit:"shrink"});
-});
-await pptx.writeFile({fileName:"Organish_darslar.pptx"});
-}catch(error){
-console.error("PowerPoint xatosi:",error);
-alert("PowerPoint yaratilmadi: "+(error && error.message ? error.message : "Noma’lum xatolik"));
-}
+ const button=Array.from(document.querySelectorAll("nav button")).find(b=>b.textContent.includes("PowerPoint"));
+ const oldLabel=button?button.textContent:"";
+ if(button){button.disabled=true;button.textContent="⏳ Tayyorlanmoqda...";}
+ try{
+  const PptxGenJS=await loadPptxLibrary();
+  const allLessons=[];
+  Object.keys(data).forEach(subject=>{
+   data[subject].forEach((lesson,index)=>allLessons.push({subject,index,...lesson}));
+  });
+  const pptx=new PptxGenJS();
+  pptx.layout="LAYOUT_WIDE";
+  pptx.author="O‘RGANISH";
+  pptx.subject="O‘quv darslari";
+  pptx.title="O‘RGANISH — Dars materiallari";
+  pptx.company="O‘RGANISH";
+  const cover=pptx.addSlide();
+  cover.background={color:"142D63"};
+  cover.addText("O‘RGANISH",{x:1,y:1.5,w:11,h:1,fontSize:38,bold:true,color:"FFFFFF",align:"center"});
+  cover.addText("Fanlar bo‘yicha dars materiallari",{x:1,y:2.65,w:11,h:.7,fontSize:23,color:"E3EDFF",align:"center"});
+  cover.addText(allLessons.length+" ta mavzu",{x:1,y:3.55,w:11,h:.5,fontSize:17,color:"BBD0FF",align:"center"});
+  allLessons.forEach(item=>{
+   const slide=pptx.addSlide();
+   slide.addText(item.subject+" — "+item.title,{x:.55,y:.4,w:12,h:.75,fontSize:25,bold:true,color:"173B70"});
+   slide.addShape("line",{x:.6,y:1.25,w:12,h:0,line:{color:"315EE8",width:1.5}});
+   slide.addText("Mavzu haqida",{x:.7,y:1.55,w:11.5,h:.35,fontSize:15,bold:true,color:"315EE8"});
+   slide.addText(item.rule,{x:.7,y:1.95,w:11.5,h:1.65,fontSize:19,color:"26354D",fit:"shrink"});
+   slide.addText("Mustahkamlash savoli",{x:.7,y:3.95,w:11.5,h:.35,fontSize:15,bold:true,color:"315EE8"});
+   slide.addText(item.q,{x:.7,y:4.35,w:11.5,h:.65,fontSize:19,bold:true,color:"26354D",fit:"shrink"});
+   slide.addText("To‘g‘ri javob: "+item.a[item.correct],{x:.7,y:5.25,w:11.5,h:.55,fontSize:17,bold:true,color:"16804A",fit:"shrink"});
+  });
+  await pptx.writeFile({fileName:"Organish_darslar.pptx"});
+  alert("✅ PowerPoint tayyor! Fayl telefoningizning Yuklab olinganlar (Downloads) papkasiga saqlanishi kerak.");
+ }catch(error){
+  console.error("PowerPoint xatosi:",error);
+  alert("PowerPoint yaratilmadi. Internetni tekshiring yoki saytni Telegram ichidan emas, Chrome brauzerda ochib qayta urinib ko‘ring. Xatolik: "+(error&&error.message?error.message:"Noma’lum xatolik"));
+ }finally{
+  if(button){button.disabled=false;button.textContent=oldLabel;}
+ }
 }
 
 init();

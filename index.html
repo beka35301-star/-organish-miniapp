@@ -190,7 +190,7 @@ localStorage.setItem("organish_attempts",JSON.stringify(attempts));
 }
 
 function showPage(page){
-["home","rules","videos","stats"].forEach(id=>{
+["home","rules","library","videos","stats"].forEach(id=>{
 document.getElementById(id).classList.toggle("hidden",id!==page);
 });
 if(page==="rules") renderRules();

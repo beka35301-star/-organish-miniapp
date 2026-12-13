@@ -44,11 +44,44 @@ select{margin:5px 5px 5px 0;min-width:150px}
 #feedback{font-weight:700}
 @media(max-width:600px){header{padding:30px 20px}nav{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}nav button{white-space:nowrap;padding:10px 13px;font-size:13px}main{margin:16px auto;padding:0 12px 30px}.card{padding:17px;border-radius:17px}.card h2{font-size:20px}#subjects button{flex:1 1 calc(50% - 9px)}select{width:100%;margin:6px 0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Qishki tog‘ manzarasi va Qorbobo animatsiyasi */
+body{background:linear-gradient(180deg,#102d55 0%,#8bb8d7 48%,#eaf5ff 100%) fixed!important}
+header{min-height:270px;padding-top:34px;padding-bottom:105px;background:linear-gradient(180deg,#102b50 0%,#376b91 72%,#8bb8d7 100%)!important}
+header h1,header p{position:relative;z-index:4;text-shadow:0 2px 10px #10233b88}
+.winter-peaks{position:absolute;inset:auto 0 0;height:145px;overflow:hidden;pointer-events:none;z-index:1}
+.winter-peak{position:absolute;bottom:-2px;width:0;height:0;border-left:clamp(110px,19vw,230px) solid transparent;border-right:clamp(110px,19vw,230px) solid transparent;border-bottom:clamp(100px,16vw,190px) solid #d9eafa;filter:drop-shadow(0 5px 3px #244a6a55)}
+.winter-peak:after{content:"";position:absolute;left:calc(clamp(110px,19vw,230px) * -0.28);top:clamp(12px,2vw,24px);width:0;height:0;border-left:clamp(30px,5vw,60px) solid transparent;border-right:clamp(30px,5vw,60px) solid transparent;border-bottom:clamp(42px,7vw,82px) solid #fff}
+.winter-peak.p1{left:-5%;border-bottom-color:#b8d5ec}
+.winter-peak.p2{left:24%;transform:scale(1.22);border-bottom-color:#eff7ff}
+.winter-peak.p3{right:17%;transform:scale(.92);border-bottom-color:#c8dff1}
+.winter-peak.p4{right:-8%;transform:scale(1.18);border-bottom-color:#e8f4ff}
+.winter-sleigh{position:absolute;left:50%;top:18px;z-index:3;font-size:clamp(34px,5vw,54px);white-space:nowrap;filter:drop-shadow(0 5px 7px #061b3b88);pointer-events:none;animation:santaOrbit 19s ease-in-out infinite}
+@keyframes santaOrbit{
+0%{transform:translate(-50%,0) rotate(-5deg)}
+16%{transform:translate(23vw,16px) rotate(8deg)}
+32%{transform:translate(37vw,82px) rotate(22deg)}
+50%{transform:translate(-50%,105px) rotate(185deg)}
+68%{transform:translate(-37vw,75px) rotate(195deg)}
+84%{transform:translate(-25vw,10px) rotate(350deg)}
+100%{transform:translate(-50%,0) rotate(355deg)}
+}
+.winter-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:60}
+.winter-flake{position:absolute;top:-18px;color:#fff;opacity:.88;text-shadow:0 0 7px #fff;font-size:var(--flake-size);animation:snowFall var(--flake-time) linear var(--flake-delay) infinite}
+@keyframes snowFall{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}12%{opacity:.9}100%{transform:translate3d(var(--flake-drift),110vh,0) rotate(360deg);opacity:.25}}
+main{position:relative;z-index:2}
+nav{position:sticky}
+.card{background:#ffffffed;backdrop-filter:blur(8px)}
+@media(max-width:600px){header{min-height:250px;padding-bottom:95px}.winter-peaks{height:115px}.winter-sleigh{top:18px}}
+@media(prefers-reduced-motion:reduce){.winter-sleigh,.winter-flake{animation:none!important}.winter-flake{display:none}}
+
 </style>
 </head>
 <body>
 
 <header>
+<div class="winter-sleigh" aria-hidden="true">🎅🛷</div>
+<div class="winter-peaks" aria-hidden="true"><i class="winter-peak p1"></i><i class="winter-peak p2"></i><i class="winter-peak p3"></i><i class="winter-peak p4"></i></div>
 <h1>📚 O‘RGANISH</h1>
 <p>Bilim oling, yangi mavzularni o‘rganing va natijalaringizni bir joyda kuzating.</p>
 </header>
@@ -409,6 +442,24 @@ async function organishAI(topic, type = "lesson", subject = "Umumiy fan", grade 
 }
 
 window.organishAI = organishAI;
+</script>
+<div class="winter-snow" id="winterSnow" aria-hidden="true"></div>
+<script>
+(function(){
+ const layer=document.getElementById("winterSnow");
+ if(!layer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+ for(let i=0;i<75;i++){
+  const flake=document.createElement("span");
+  flake.className="winter-flake";
+  flake.textContent=i%5===0?"❄":"•";
+  flake.style.left=(Math.random()*100)+"%";
+  flake.style.setProperty("--flake-size",(5+Math.random()*12)+"px");
+  flake.style.setProperty("--flake-time",(8+Math.random()*15)+"s");
+  flake.style.setProperty("--flake-delay",(-Math.random()*22)+"s");
+  flake.style.setProperty("--flake-drift",(-70+Math.random()*140)+"px");
+  layer.appendChild(flake);
+ }
+})();
 </script>
 </body>
 </html>

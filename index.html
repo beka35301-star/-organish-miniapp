@@ -119,6 +119,26 @@ nav{background:rgba(255,255,255,.94)}
 </section>
 
 <section id="library" class="hidden">
+<div class="card">
+<h2>🔎 Barcha kitoblarni qidirish</h2>
+<p class="muted">Badiiy adabiyot, roman, hikoya, she’r, darslik, tarix, ilm-fan va boshqa mavzulardagi kitoblarni qidiring.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<input id="bookSearchInput" type="search" placeholder="Kitob nomi yoki muallif..." aria-label="Kitob nomi yoki muallif" style="flex:1;min-width:190px;padding:13px 14px;border:1px solid #d7e1f1;border-radius:12px;font:inherit">
+<select id="bookCategory" aria-label="Kitob turi" style="flex:1;min-width:150px;background:#315ee8;color:white">
+<option value="">Barcha yo‘nalishlar</option>
+<option value="fiction">Badiiy adabiyot</option>
+<option value="poetry">She’riyat</option>
+<option value="history">Tarix</option>
+<option value="science">Ilm-fan</option>
+<option value="education">Darslik va ta’lim</option>
+<option value="religion">Diniy-ma’rifiy</option>
+</select>
+<button id="bookSearchButton" type="button">Qidirish 🔍</button>
+</div>
+<p id="bookSearchStatus" class="muted" aria-live="polite">Kitob nomini yoki muallifni yozib, qidirishni bosing.</p>
+<div id="bookSearchResults" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"></div>
+</div>
+
 <div class="card"><h2>📚 Elektron kutubxona</h2><p class="muted">Kitoblarni ruxsatli manbalardan ko‘ring. To‘liq nashr mualliflik huquqi bilan himoyalangan bo‘lsa, rasmiy xarid yoki muallif taqdim etgan nusxadan foydalaning.</p></div>
 <div class="card"><h3>🔢 IDC Master Matematika</h3><p>IDC nashriyotining rasmiy kitoblar katalogi va matematika bo‘yicha ochiq namunaviy materiallari.</p><p><a href="https://idcedu.uz/books/" target="_blank" rel="noopener">IDC rasmiy kitoblar katalogi ↗</a></p><p><a href="https://idcedu.uz/media/books/files/1-kitob__Yosh_iqtidor_Demo.pdf" target="_blank" rel="noopener">Matematika — Yosh iqtidor, 1-qism (namuna PDF) ↗</a></p><p><a href="https://idcedu.uz/media/books/files/2-kitob_Yosh_iqtidor_Demo.pdf" target="_blank" rel="noopener">Matematika — Yosh iqtidor, 2-qism (namuna PDF) ↗</a></p></div>
 <div class="card"><h3>🌐 Multi Level</h3><p>Multi-Level imtihoniga tayyorgarlik qo‘llanmalari. Kitob tavsifi va ruxsatli xarid yo‘llari; PDF mavjudligi nashrga qarab farq qiladi.</p><p><a href="https://kitoblarim.uz/uz/book/7313" target="_blank" rel="noopener">Multi-Level Mock Sinav Maratonu — kitob ma’lumoti ↗</a></p><p><a href="https://t.me/s/MultiLevelRecord" target="_blank" rel="noopener">MultiLevel Record — mualliflik materiallari va e’lonlar ↗</a></p></div>
@@ -520,5 +540,74 @@ window.organishAI = organishAI;
  draw();
 })();
 </script>
+
+<script>
+(function(){
+ const input=document.getElementById("bookSearchInput");
+ const category=document.getElementById("bookCategory");
+ const button=document.getElementById("bookSearchButton");
+ const status=document.getElementById("bookSearchStatus");
+ const results=document.getElementById("bookSearchResults");
+ if(!input||!category||!button||!status||!results)return;
+ const labels={fiction:"Badiiy adabiyot",poetry:"She’riyat",history:"Tarix",science:"Ilm-fan",education:"Ta’lim",religion:"Diniy-ma’rifiy"};
+ function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+ function link(label,url){if(!url)return null;const a=el("a","",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.style.cssText="display:inline-block;margin:5px 6px 0 0;color:#2455c5;font-weight:700";return a;}
+ function bookCard(book){
+  const card=el("article","card");card.style.cssText="margin:0;padding:15px;min-width:0";
+  if(book.cover){const img=el("img");img.src=book.cover;img.alt="Kitob muqovasi";img.loading="lazy";img.style.cssText="width:100%;height:170px;object-fit:contain;margin-bottom:10px";card.appendChild(img);}
+  card.appendChild(el("h3","",book.title||"Nomsiz kitob"));
+  if(book.author)card.appendChild(el("p","muted","Muallif: "+book.author));
+  if(book.year)card.appendChild(el("p","muted","Nashr yili: "+book.year));
+  if(book.description)card.appendChild(el("p","muted",book.description));
+  const actions=el("div"); 
+  if(book.pdf){const a=link("📄 Ruxsatli PDFni ochish",book.pdf);if(a)actions.appendChild(a);}
+  if(book.read){const a=link("📖 O‘qish / ko‘rish",book.read);if(a)actions.appendChild(a);}
+  if(book.info){const a=link("ℹ️ Kitob haqida",book.info);if(a)actions.appendChild(a);}
+  if(!book.pdf)card.appendChild(el("p","muted","Bepul PDF havolasi tasdiqlanmadi. Mavjud ko‘rish yoki kutubxona havolasidan foydalaning."));
+  card.appendChild(actions);return card;
+ }
+ async function search(){
+  const q=input.value.trim();
+  if(!q){status.textContent="Iltimos, kitob nomi yoki muallifni kiriting.";input.focus();return;}
+  button.disabled=true;button.textContent="Qidirilmoqda...";
+  status.textContent="Kitoblar qidirilmoqda...";
+  results.replaceChildren();
+  const cat=category.value;
+  const subject=cat?({fiction:"subject:fiction",poetry:"subject:poetry",history:"subject:history",science:"subject:science",education:"subject:education",religion:"subject:religion"}[cat]+" "):"";
+  const query=subject+q;
+  const googleUrl="https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(query)+"&maxResults=20&printType=books";
+  const openUrl="https://openlibrary.org/search.json?q="+encodeURIComponent(query)+"&fields=key,title,author_name,first_publish_year,cover_i,ebook_access&limit=20";
+  try{
+   const responses=await Promise.allSettled([fetch(googleUrl).then(r=>{if(!r.ok)throw Error("Google Books javob bermadi");return r.json()}),fetch(openUrl).then(r=>{if(!r.ok)throw Error("Open Library javob bermadi");return r.json()})]);
+   let books=[];
+   if(responses[0].status==="fulfilled"){
+    const items=responses[0].value.items||[];
+    for(const item of items){
+     const v=item.volumeInfo||{},a=item.accessInfo||{},pdf=a.pdf||{};
+     books.push({title:v.title,author:(v.authors||[]).join(", "),year:v.publishedDate||"",description:v.description?(v.description.slice(0,180)+(v.description.length>180?"…":"")):"",cover:v.imageLinks?(v.imageLinks.thumbnail||v.imageLinks.smallThumbnail||"").replace("http://","https://"):"",pdf:(a.publicDomain===true&&pdf.isAvailable===true&&pdf.downloadLink)?pdf.downloadLink:"",read:a.webReaderLink||"",info:v.infoLink||item.selfLink||""});
+    }
+   }
+   if(responses[1].status==="fulfilled"){
+    const docs=responses[1].value.docs||[];
+    for(const d of docs){
+     const key=d.key||"";
+     const isPublic=d.ebook_access==="public";
+     books.push({title:d.title,author:(d.author_name||[]).slice(0,3).join(", "),year:d.first_publish_year||"",cover:d.cover_i?"https://covers.openlibrary.org/b/id/"+d.cover_i+"-M.jpg":"",read:isPublic&&key?"https://openlibrary.org"+key:"",info:key?"https://openlibrary.org"+key:""});
+    }
+   }
+   if(!books.length){
+    status.textContent=responses.every(x=>x.status==="rejected")?"Kitob kataloglariga ulanib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.":"Bu so‘rov bo‘yicha kitob topilmadi. Boshqa nom bilan qidiring.";
+   }else{
+    books.forEach(b=>results.appendChild(bookCard(b)));
+    status.textContent=books.length+" ta natija topildi. PDF faqat ochiq va ruxsatli bo‘lsa ko‘rsatiladi.";
+   }
+  }catch(e){status.textContent="Qidirishda xatolik yuz berdi. Internet aloqasini tekshirib qayta urinib ko‘ring.";}
+  finally{button.disabled=false;button.textContent="Qidirish 🔍";}
+ }
+ button.addEventListener("click",search);
+ input.addEventListener("keydown",e=>{if(e.key==="Enter")search();});
+})();
+</script>
+
 </body>
 </html>

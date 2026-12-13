@@ -69,6 +69,25 @@ header h1,header p{position:relative;z-index:4;text-shadow:0 2px 10px #10233b88}
 main{position:relative;z-index:2}
 .card{background:#ffffffed}
 @media(max-width:600px){header{min-height:250px;padding-bottom:95px}.winter-peaks{height:115px}.winter-sleigh{font-size:39px;top:16px}}
+
+/* O'RGANISH yangi 3D ta'lim foni */
+body{
+  background:
+    linear-gradient(rgba(5,24,67,.48),rgba(5,24,67,.60)),
+    url("./organish-background.webp") center center / cover fixed,
+    linear-gradient(180deg,#09245b,#1764bd) !important;
+  background-color:#09245b!important;
+}
+header{
+  background:linear-gradient(120deg,rgba(5,24,67,.86),rgba(16,76,156,.72))!important;
+}
+.winter-peaks,.winter-sleigh,#winterSnowCanvas{display:none!important}
+.card{background:rgba(255,255,255,.94)!important;backdrop-filter:blur(8px)}
+nav{background:rgba(255,255,255,.94)}
+@media(max-width:600px){
+  body{background-attachment:scroll!important}
+}
+
 </style>
 </head>
 <body>

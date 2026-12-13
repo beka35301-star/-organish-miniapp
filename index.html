@@ -1,164 +1,102 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
 <title>O‘RGANISH — Ta’lim platformasi</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif}
-header{padding:22px;background:#19243a;text-align:center}
-h1{margin:0;color:#65d6ff}
-main{padding:16px;max-width:800px;margin:auto}
-.card{background:#202c43;padding:18px;margin:12px 0;border-radius:15px}
-button{background:#1689d4;color:white;border:0;padding:12px 17px;
-border-radius:10px;font-size:16px;margin:5px;cursor:pointer}
-button:hover{background:#0868aa}
-.option{display:block;width:100%;text-align:left;background:#34435e}
-.small{color:#b7c6da}
-.hidden{display:none}
+:root{--bg:#0b1220;--panel:#131f33;--panel2:#1b2a43;--txt:#eef4ff;--muted:#a9b8cf;--blue:#65a8ff;--green:#4bd6a0;--line:#293b58}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#0b1220,#101c31);color:var(--txt);font:16px system-ui,Arial,sans-serif}
+header{padding:22px 18px 16px;background:#101a2b;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+h1{font-size:25px;margin:0}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+main{max-width:850px;margin:auto;padding:16px}
+.top{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 18px}.pill{background:var(--panel2);border:1px solid var(--line);padding:9px 12px;border-radius:14px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;cursor:pointer;min-height:112px;text-align:left;color:var(--txt)}
+.card:active,button:active{transform:scale(.98)}.emoji{font-size:27px}.card strong{display:block;margin-top:8px}.muted{color:var(--muted);font-size:13px}
+button{border:0;border-radius:12px;padding:11px 14px;background:var(--blue);color:#071426;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+button.green{background:var(--green)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+h2{font-size:21px;margin:0 0 8px}h3{font-size:17px;margin:8px 0}
+.progress{height:9px;background:#263650;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--green);width:0}
+.lesson{padding:13px;margin:9px 0;border:1px solid var(--line);border-radius:13px;background:#17253a}
+.lesson.done{border-color:#277d65}.lesson p{color:var(--muted);font-size:13px}
+.option{display:block;width:100%;text-align:left;margin:8px 0;background:#1c2d46;color:var(--txt);border:1px solid var(--line)}
+.option.selected{border-color:var(--blue);background:#203b5f}
+.hidden{display:none}.notice{color:var(--muted);font-size:12px;line-height:1.5}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 </style>
 </head>
 <body>
-<header>
-<h1>📚 O‘RGANISH</h1>
-<p>Bilim olish platformasi</p>
-</header>
+<header><h1>📘 O‘RGANISH</h1><p>Noldan boshlab bilim va sertifikat darajasigacha</p></header>
 <main>
 <section id="home">
-<h2>Fanlarni tanlang</h2>
-<div id="subjects"></div>
+ <div class="top"><div class="pill">📚 Fanlar: <b>8 ta</b></div><div class="pill">⭐ Bajarilgan darslar: <b id="doneCount">0</b></div><div class="pill">🎯 Umumiy progress: <b id="percent">0%</b></div></div>
+ <div class="panel"><h2>O‘qishni boshlang!</h2><p class="muted">Fanni tanlang. Har bir bosqichni tugatganingizdan so‘ng keyingisi ochiladi. O‘tilgan darslarni istalgan vaqtda qayta ishlashingiz mumkin.</p><div class="progress"><span id="allBar"></span></div></div>
+ <div class="grid" id="subjects"></div>
+ <div class="row" style="margin-top:18px"><button class="secondary" onclick="resetAll()">↻ Asliga qaytarish</button></div>
 </section>
-
 <section id="course" class="hidden">
-<button onclick="goHome()">⬅ Orqaga</button>
-<h2 id="subjectTitle"></h2>
-<div id="lessons"></div>
-<button onclick="resetSubject()">🔄 Asliga qaytarish</button>
+ <div class="row"><button class="secondary" onclick="goHome()">← Fanlarga qaytish</button><button class="secondary" onclick="resetSubject()">Fanni qayta boshlash</button></div>
+ <div class="panel"><h2 id="courseTitle"></h2><p class="muted" id="courseInfo"></p><div class="progress"><span id="courseBar"></span></div><b id="coursePct">0%</b></div>
+ <div id="lessons"></div>
 </section>
-
-<section id="lesson" class="hidden">
-<button onclick="backCourse()">⬅ Orqaga</button>
-<h2 id="lessonTitle"></h2>
-<div class="card" id="lessonText"></div>
-<div id="quiz"></div>
-<p id="result"></p>
+<section id="study" class="hidden">
+ <div class="row"><button class="secondary" onclick="backCourse()">← Darslar</button></div>
+ <div class="panel"><div class="muted" id="lessonMeta"></div><h2 id="lessonTitle"></h2><div id="lessonBody"></div><div id="quizArea"></div><div class="row" style="margin-top:16px"><button id="finishBtn" class="green" onclick="finishLesson()">Darsni tugatish ✓</button></div><p class="notice">Darsni qayta ochib yana o‘qishingiz mumkin. Natijangiz saqlanadi.</p></div>
+</section>
+<section id="certificate" class="hidden">
+ <div class="panel" style="text-align:center;padding:28px"><div style="font-size:55px">🏆</div><h2>Siz eng yaxshi o‘quvchi bo‘ldingiz!</h2><p class="muted">Ushbu fan bo‘yicha barcha darslarni yakunladingiz.</p><button onclick="backCourse()">Darslarga qaytish</button></div>
 </section>
 </main>
-
+<footer>O‘RGANISH • Bilim sari har kuni bir qadam</footer>
 <script>
-const data={
-"Ona tili":[
-["Alifbo","O‘zbek alifbosida 29 ta harf mavjud. Harflar unli va undosh tovushlarni ifodalaydi.","O‘zbek alifbosida nechta harf bor?",["26 ta","29 ta","30 ta"],1],
-["So‘z va bo‘g‘in","So‘z bir yoki bir nechta bo‘g‘indan tashkil topadi.","Bo‘g‘in nimadan hosil bo‘ladi?",["Unli tovushdan","Faqat undoshdan","Belgidan"],0],
-["Gap","Gap tugallangan fikrni bildiradi. Gap bosh harf bilan boshlanadi.","Gap qanday fikrni bildiradi?",["Tugallangan fikrni","Faqat tovushni","Harfni"],0]
-],
-"Adabiyot":[
-["Ertak","Ertak — xalq og‘zaki ijodining qadimiy janri.","Ertak qaysi ijod turiga kiradi?",["Xalq og‘zaki ijodi","Ilmiy maqola","Xat"],0],
-["She’r","She’r ohangdor va badiiy ifodali asardir.","She’rning muhim belgisi qaysi?",["Ohangdorlik","Jadval","Hisob"],0],
-["Maqol","Maqol xalq donoligini qisqa ifodalaydi.","Maqol nimani ifodalaydi?",["Xalq donoligini","Faqat raqamni","Manzilni"],0]
-],
-"Ingliz tili":[
-["Greetings","Hello means salom. Good morning means xayrli tong.","'Hello' tarjimasi?",["Salom","Xayr","Rahmat"],0],
-["Numbers","One — 1, two — 2, three — 3.","Two nechani bildiradi?",["1","2","3"],1],
-["Pronouns","I — men, you — siz, he — u (erkak).","'I' tarjimasi?",["Men","Sen","U"],0]
-],
-"Rus tili":[
-["Приветствие","Здравствуйте — salomlashishning hurmatli shakli.","Здравствуйте nimani anglatadi?",["Salom","Xayr","Rahmat"],0],
-["Числа","Один — 1, два — 2, три — 3.","Два nechani bildiradi?",["1","2","3"],1],
-["Местоимения","Я — men, ты — sen, он — u.","Я tarjimasi?",["Men","Sen","U"],0]
-],
-"Matematika":[
-["Qo‘shish","Qo‘shish — sonlarni birlashtirish amali. 2+3=5.","4+3 nechaga teng?",["6","7","8"],1],
-["Ayirish","Ayirish — sondan boshqa sonni kamaytirish. 8−3=5.","9−4 nechaga teng?",["4","5","6"],1],
-["Ko‘paytirish","Ko‘paytirish — bir xil qo‘shiluvchilar yig‘indisi. 3×2=6.","4×2 nechaga teng?",["6","8","10"],1]
-],
-"Biologiya":[
-["Tirik organizmlar","O‘simliklar, hayvonlar va mikroorganizmlar tirik organizmlardir.","Qaysi biri tirik organizm?",["Tosh","Daraxt","Suv"],1],
-["O‘simliklar","O‘simliklar o‘sishi uchun suv, yorug‘lik va havo kerak.","O‘simlikka nima kerak?",["Suv","Plastik","Temir"],0],
-["Inson tanasi","Yurak qonni tana bo‘ylab haydaydi.","Qon aylanishida qaysi a’zo muhim?",["Yurak","Soch","Tirnoq"],0]
-],
-"Kimyo":[
-["Moddalar","Atrofimizdagi jismlar turli moddalardan tashkil topgan.","Suv qanday modda?",["Modda","Tovush","Yorug‘lik"],0],
-["Atom","Atom moddaning tuzilishidagi juda kichik zarrachadir.","Atom nima?",["Zarracha","Sayyora","O‘simlik"],0],
-["Element","Kimyoviy element bir xil proton soniga ega atomlardan tashkil topadi.","Kislorod nima?",["Element","Hayvon","Aralashma"],0]
-],
-"Tarix":[
-["Tarix fani","Tarix insoniyatning o‘tmishini o‘rganadi.","Tarix nimani o‘rganadi?",["O‘tmishni","Faqat kelajakni","Faqat matematikani"],0],
-["Manbalar","Tarixiy manbalar yozma, moddiy va og‘zaki bo‘lishi mumkin.","Qadimiy tanga qanday manba?",["Moddiy","Og‘zaki","Musiqiy"],0],
-["Qadimgi dunyo","Qadimgi sivilizatsiyalar daryo vodiylarida rivojlangan.","Qadimgi Misr qaysi daryo bo‘yida rivojlangan?",["Nil","Amudaryo","Volga"],0]
-]
+const subjects=[
+ ['Ona tili','✍️'],['Adabiyot','📖'],['Ingliz tili','🇬🇧'],['Rus tili','🇷🇺'],
+ ['Matematika','➗'],['Biologiya','🧬'],['Kimyo','⚗️'],['Tarix','🏛️']
+];
+const lessonsBySubject={
+'Ona tili':[['Alifbo va tovushlar','Harflar yozuvda tovushlarni ifodalaydi. Unli tovushlar talaffuzda ovoz ishtirokida hosil bo‘ladi. Undosh tovushlarda esa havo oqimi to‘siqqa uchraydi.'],['So‘z va bo‘g‘in','So‘z ma’no bildiradi. So‘zda nechta unli tovush bo‘lsa, odatda shuncha bo‘g‘in bo‘ladi.'],['Gap va tinish belgilari','Gap tugallangan fikrni bildiradi. Darak gap oxiriga nuqta, so‘roq gap oxiriga so‘roq belgisi qo‘yiladi.']],
+'Adabiyot':[['Badiiy adabiyot','Badiiy adabiyot hayot va inson kechinmalarini obrazlar orqali tasvirlaydi.'],['Ertak va hikoya','Ertakda xayoliy voqealar ko‘p uchraydi. Hikoyada esa muayyan voqea va qahramonlar tasvirlanadi.'],['She’r va qofiya','She’r ohang va ritmga ega. Misralar oxiridagi ohangdosh so‘zlar qofiya hosil qiladi.']],
+'Ingliz tili':[['Greetings','Hello — salom. Good morning — xayrli tong. How are you? — Ahvolingiz qanday?'],['To be','I am, you are, he is, she is, it is, we are, they are. “To be” holat va kimlikni ifodalaydi.'],['Present Simple','Present Simple odatlar va takrorlanadigan ishlar uchun ishlatiladi: I study every day.']],
+'Rus tili':[['Алфавит','Русский алфавит состоит из 33 букв. Гласные и согласные буквы помогают образовывать слова.'],['Приветствие','Здравствуйте — salom (rasmiy). Привет — salom (norasmiy). До свидания — xayr.'],['Простое предложение','Предложение выражает законченную мысль. В конце ставится точка, вопросительный или восклицательный знак.']],
+'Matematika':[['Sonlar va amallar','Qo‘shish sonlarni birlashtiradi. Ayirish esa bir miqdordan ikkinchisini kamaytiradi.'],['Ko‘paytirish va bo‘lish','Ko‘paytirish — teng qo‘shiluvchilar yig‘indisini tez topish. Bo‘lish ko‘paytirishga teskari amal.'],['Kasrlar','Kasr butunning teng qismlaridan birini yoki bir nechtasini bildiradi. Surat yuqorida, maxraj pastda yoziladi.']],
+'Biologiya':[['Tirik organizmlar','Tirik organizmlar oziqlanadi, nafas oladi, o‘sadi, rivojlanadi va ko‘payadi.'],['Hujayra','Hujayra tirik organizmlarning tuzilish va faoliyat birligidir. Ko‘plab organizmlar hujayralardan tashkil topgan.'],['O‘simliklar','O‘simliklar fotosintez jarayonida yorug‘lik energiyasidan foydalanib oziq modda hosil qiladi.']],
+'Kimyo':[['Modda va uning xossalari','Moddalar massa va hajmga ega. Ular fizik va kimyoviy xossalarga ega bo‘ladi.'],['Atom va molekula','Atom kimyoviy elementning xossalarini saqlaydigan eng kichik zarracha. Molekula atomlardan tuziladi.'],['Aralashmalar','Aralashma ikki yoki undan ortiq moddaning birikishidir. Aralashma tarkibidagi moddalar o‘z xossalarini saqlaydi.']],
+'Tarix':[['Tarix nimani o‘rganadi?','Tarix insoniyatning o‘tmishi, jamiyatlar va muhim voqealarni o‘rganadi.'],['Tarixiy manbalar','Yozma, moddiy va og‘zaki manbalar o‘tmish haqida ma’lumot beradi.'],['Qadimgi sivilizatsiyalar','Qadimgi Misr, Mesopotamiya, Hindiston va Xitoyda ilk yirik sivilizatsiyalar shakllangan.']]
 };
-
-let current="";
-let selected=0;
-let progress=JSON.parse(localStorage.getItem("organishProgress")||"{}");
-
-function save(){
- localStorage.setItem("organishProgress",JSON.stringify(progress));
-}
-function show(id){
- ["home","course","lesson"].forEach(x=>document.getElementById(x).classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
-}
+const quizBySubject={
+'Matematika':['2 + 3 = ?',['4','5','6'],1],
+'Ona tili':['Qaysi biri unli tovush?',['B','A','T'],1],
+'Adabiyot':['She’rning ohangdosh misra oxirlari nima deyiladi?',['Qofiya','Sarlavha','Abzats'],0],
+'Ingliz tili':['“I ___ a student.”',['am','is','are'],0],
+'Rus tili':['“Здравствуйте” nimani anglatadi?',['Xayr','Salom (rasmiy)','Rahmat'],1],
+'Biologiya':['Tirik organizmning tuzilish birligi nima?',['Atom','Hujayra','Tog‘ jinslari'],1],
+'Kimyo':['Suvning formulasi qaysi?',['CO₂','O₂','H₂O'],2],
+'Tarix':['Tarix nimani o‘rganadi?',['Kelajakni','Insoniyat o‘tmishini','Faqat tabiatni'],1]
+};
+let data=JSON.parse(localStorage.getItem('organish_progress')||'{}'), current='', lessonIndex=0, selected=-1, answered=false;
+function save(){localStorage.setItem('organish_progress',JSON.stringify(data));renderHome()}
+function completed(s){return (data[s]||[]).length}
+function total(){return subjects.reduce((n,s)=>n+lessonsBySubject[s[0]].length,0)}
+function allDone(){return subjects.reduce((n,s)=>n+completed(s[0]),0)}
 function renderHome(){
- let box=document.getElementById("subjects");
- box.innerHTML="";
- Object.keys(data).forEach(name=>{
-  let done=progress[name]?.length||0;
-  box.innerHTML+=`<div class="card">
-  <h3>${name}</h3><p class="small">Bajarilgan darslar: ${done}/3</p>
-  <button onclick="openCourse('${name}')">Darslarni ochish</button></div>`;
- });
+ document.getElementById('doneCount').textContent=allDone();
+ let pct=Math.round(allDone()/total()*100);document.getElementById('percent').textContent=pct+'%';document.getElementById('allBar').style.width=pct+'%';
+ document.getElementById('subjects').innerHTML=subjects.map(([s,e])=>`<button class="card" onclick="openCourse('${s}')"><span class="emoji">${e}</span><strong>${s}</strong><span class="muted">${completed(s)}/${lessonsBySubject[s].length} dars bajarildi</span></button>`).join('');
 }
-function openCourse(name){
- current=name;
- document.getElementById("subjectTitle").textContent=name;
- let box=document.getElementById("lessons");
- box.innerHTML="";
- data[name].forEach((lesson,i)=>{
-  let done=(progress[name]||[]).includes(i);
-  box.innerHTML+=`<div class="card"><h3>${i+1}. ${lesson[0]}</h3>
-  <p>${done?"✅ Bajarilgan":"📖 Yangi dars"}</p>
-  <button onclick="openLesson(${i})">Darsni ochish</button></div>`;
- });
- show("course");
-}
-function openLesson(i){
- selected=i;
- let l=data[current][i];
- document.getElementById("lessonTitle").textContent=l[0];
- document.getElementById("lessonText").textContent=l[1];
- document.getElementById("result").textContent="";
- let q=document.getElementById("quiz");
- q.innerHTML="<h3>"+l[2]+"</h3>";
- l[3].forEach((v,n)=>{
-  q.innerHTML+=`<button class="option" onclick="answer(${n})">${v}</button>`;
- });
- show("lesson");
-}
-function answer(n){
- let l=data[current][selected];
- if(n===l[4]){
-  document.getElementById("result").textContent="✅ To‘g‘ri javob! Dars bajarildi.";
-  if(!progress[current])progress[current]=[];
-  if(!progress[current].includes(selected))progress[current].push(selected);
-  save();
-  if(Object.keys(data).every(s=>(progress[s]||[]).length===3)){
-   document.getElementById("result").textContent+=" 🏆 Siz eng yaxshi o‘quvchi bo‘ldingiz!";
-  }
- }else{
-  document.getElementById("result").textContent="❌ Noto‘g‘ri. Yana urinib ko‘ring.";
- }
-}
+function show(id){['home','course','study','certificate'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
+function goHome(){show('home');renderHome()}
+function openCourse(s){current=s;document.getElementById('courseTitle').textContent=s;document.getElementById('courseInfo').textContent='Bosqichma-bosqich o‘rganing. Tugallangan darslarni qayta ochish mumkin.';renderLessons();show('course')}
+function renderLessons(){let ls=lessonsBySubject[current],n=completed(current),pct=Math.round(n/ls.length*100);document.getElementById('courseBar').style.width=pct+'%';document.getElementById('coursePct').textContent=pct+'% bajarildi';document.getElementById('lessons').innerHTML=ls.map((l,i)=>`<div class="lesson ${((data[current]||[]).includes(i))?'done':''}"><b>${i+1}. ${l[0]}</b><p>${(data[current]||[]).includes(i)?'✓ Tugallangan — qayta o‘qish mumkin':'Darsni ochib o‘rganing'}</p><button onclick="openLesson(${i})">${(data[current]||[]).includes(i)?'Qayta o‘qish':'Darsni boshlash'}</button></div>`).join('')}
+function openLesson(i){lessonIndex=i;selected=-1;answered=false;let l=lessonsBySubject[current][i];document.getElementById('lessonMeta').textContent=current+' • '+(i+1)+'-bosqich';document.getElementById('lessonTitle').textContent=l[0];document.getElementById('lessonBody').innerHTML='<p style="line-height:1.7">'+l[1]+'</p>';let q=quizBySubject[current];document.getElementById('quizArea').innerHTML=`<hr style="border-color:var(--line);margin:18px 0"><h3>🧠 Mashq: ${q[0]}</h3><div id="opts">${q[1].map((o,j)=>`<button class="option" onclick="choose(${j})">${o}</button>`).join('')}</div><p id="feedback" class="muted"></p>`;document.getElementById('finishBtn').disabled=false;show('study')}
+function choose(j){if(answered)return;selected=j;let q=quizBySubject[current];document.querySelectorAll('.option').forEach((b,i)=>b.classList.toggle('selected',i===j));let f=document.getElementById('feedback');if(j===q[2]){f.textContent='✓ To‘g‘ri javob!';f.style.color='var(--green)';answered=true}else{f.textContent='Yana bir bor urinib ko‘ring.'}}
+function finishLesson(){if(!answered){alert('Avval mashq savoliga to‘g‘ri javob bering.');return}let a=data[current]||[];if(!a.includes(lessonIndex))a.push(lessonIndex);data[current]=a;save();if(completed(current)===lessonsBySubject[current].length){show('certificate')}else{openCourse(current)}}
 function backCourse(){openCourse(current)}
-function goHome(){renderHome();show("home")}
-function resetSubject(){
- if(confirm("Bu fan bo‘yicha natijalarni boshidan boshlaysizmi?")){
-  progress[current]=[];save();openCourse(current);
- }
-}
+function resetSubject(){if(confirm(current+' fanidagi progressni boshidan boshlaysizmi?')){data[current]=[];save();renderLessons()}}
+function resetAll(){if(confirm('Barcha fanlardagi natijalar o‘chirilib, o‘qish boshidan boshlansinmi?')){data={};save()}}
 renderHome();
 </script>
-</body>
-</html>
+</body></html>

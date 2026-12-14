@@ -88,11 +88,61 @@ nav{background:rgba(255,255,255,.94)}
   body{background-attachment:scroll!important}
 }
 
+
+/* O'RGANISH — jonli tog' va sharshara dizayni */
+body{background:#061b3b!important;color:#eaf3ff}
+body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(180deg,#071a3b 0%,#123d70 45%,#176b88 72%,#061b3b 100%)}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.24;background:radial-gradient(ellipse at 15% 22%,#8adfff 0,transparent 24%),radial-gradient(ellipse at 85% 18%,#a98bff 0,transparent 26%)}
+header{min-height:390px!important;padding:48px 24px 170px!important;text-align:center!important;background:linear-gradient(180deg,#071a3bdc,#0d4779a8 65%,#0a315b)!important}
+header:before{width:330px;height:330px;right:8%;top:-180px;background:#80dfff22;animation:glowPulse 6s ease-in-out infinite alternate}
+header:after{width:230px;height:230px;right:auto;left:8%;bottom:-165px;background:#a78bfa22;animation:glowPulse 7s ease-in-out infinite alternate-reverse}
+header h1{font-size:clamp(36px,8vw,64px)!important;letter-spacing:-2px!important;text-shadow:0 5px 28px #42bfff88}
+header p{margin:12px auto 0!important;font-size:clamp(15px,2.5vw,19px)!important}
+nav{background:#071b37eF!important;border-color:#6cc9ff33!important}
+nav button{background:linear-gradient(135deg,#2563eb,#7c3aed)!important}
+main{max-width:1080px!important;margin-top:24px!important}
+.card{background:linear-gradient(145deg,#102e52f5,#0b2342f5)!important;color:#edf6ff!important;border:1px solid #73cfff35!important;box-shadow:0 18px 45px #020b1c66, inset 0 1px #ffffff12!important;backdrop-filter:blur(14px);transition:transform .35s,box-shadow .35s}
+.card:hover{transform:translateY(-5px);box-shadow:0 24px 55px #020b1c88,0 0 24px #38bdf833!important}
+.card h2,.card h3{color:#fff}
+.muted{color:#b5cce8!important}
+#subjects button,#lessons>button{background:linear-gradient(135deg,#153f70,#263c78)!important;color:#eaf5ff!important;border:1px solid #70caff55!important;box-shadow:0 5px 16px #020b1c55!important}
+#subjects button:hover,#lessons>button:hover{background:linear-gradient(135deg,#176b9d,#5636a5)!important}
+.option{background:#102e52!important;color:#eaf5ff!important;border-color:#4e8db855!important}
+.option:hover{background:#174879!important}
+.option.correct{background:#145b48!important;color:#d8ffec!important}
+.option.wrong{background:#702d45!important;color:#ffe3eb!important}
+.progress{background:#294767!important}.progress div{background:linear-gradient(90deg,#22d3ee,#818cf8,#c084fc)!important}
+select{background:linear-gradient(135deg,#2459ba,#633ab1)!important}
+input{background:#102e52!important;color:white!important;border-color:#5d9bc8!important}
+a{color:#80d8ff!important}
+.winter-peaks,.winter-sleigh,#winterSnowCanvas{display:none!important}
+.hero-scene{position:absolute;left:0;right:0;bottom:0;height:185px;overflow:hidden;pointer-events:none}
+.hero-mountain{position:absolute;bottom:-55px;width:0;height:0;border-left:clamp(130px,25vw,290px) solid transparent;border-right:clamp(130px,25vw,290px) solid transparent;border-bottom:clamp(145px,23vw,250px) solid #214f78}
+.hero-mountain:after{content:"";position:absolute;left:-62px;top:24px;border-left:62px solid transparent;border-right:62px solid transparent;border-bottom:78px solid #cceeff}
+.hero-mountain.m1{left:-8%;border-bottom-color:#163d68}
+.hero-mountain.m2{left:22%;transform:scale(1.15);border-bottom-color:#285d83}
+.hero-mountain.m3{right:15%;transform:scale(.9);border-bottom-color:#17456f}
+.hero-mountain.m4{right:-12%;border-bottom-color:#2c6488}
+.waterfall{position:absolute;bottom:0;left:47%;width:clamp(24px,5vw,60px);height:112px;background:linear-gradient(180deg,#d8f8ff,#39c9efaa,#b8f5ff);filter:blur(2px);border-radius:45% 45% 0 0;animation:waterFlow 1.8s ease-in-out infinite alternate;box-shadow:0 0 24px #38d9ff99}
+.waterfall:after{content:"";position:absolute;bottom:0;left:-24px;width:110px;height:13px;background:#71eaff88;border-radius:50%;filter:blur(7px)}
+.hero-device{position:absolute;right:8%;top:30px;width:180px;height:110px;animation:deviceFloat 5s ease-in-out infinite;filter:drop-shadow(0 16px 20px #02081799)}
+.hero-laptop{position:absolute;inset:0 18px 13px;background:linear-gradient(145deg,#b8eaff,#315d91 38%,#101d3b);border:4px solid #b5dff5;border-radius:9px;transform:perspective(400px) rotateY(-17deg) rotateX(4deg)}
+.hero-laptop:after{content:"📚 O‘RGANISH";position:absolute;inset:30% 0;text-align:center;font-size:15px;font-weight:900;color:#fff;text-shadow:0 0 12px #38bdf8}
+.hero-base{position:absolute;bottom:0;left:0;right:0;height:13px;background:linear-gradient(90deg,#8cb8d4,#e2f6ff,#7198bb);clip-path:polygon(10% 0,90% 0,100% 100%,0 100%);border-radius:0 0 9px 9px}
+.hero-phone{position:absolute;right:calc(8% + 155px);top:53px;width:52px;height:91px;border:4px solid #c4e9ff;border-radius:12px;background:linear-gradient(160deg,#1c4f83,#6c43b5);box-shadow:0 10px 25px #020817aa;animation:deviceFloat 4s ease-in-out infinite reverse}
+.hero-phone:after{content:"✦";position:absolute;inset:30% 0;text-align:center;color:#fff;font-size:25px}
+@keyframes deviceFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-13px) rotate(3deg)}}
+@keyframes waterFlow{from{transform:scaleY(.92);opacity:.75}to{transform:scaleY(1.08);opacity:1}}
+@keyframes glowPulse{from{transform:scale(.9);opacity:.55}to{transform:scale(1.12);opacity:1}}
+@media(max-width:600px){header{min-height:345px!important;padding:38px 16px 145px!important}.hero-scene{height:145px}.hero-device{right:4%;top:26px;transform:scale(.72);transform-origin:top right}.hero-phone{right:calc(4% + 125px);top:43px;transform:scale(.78);transform-origin:top right}.hero-mountain{bottom:-65px}.waterfall{height:88px;left:48%}}
+@media(prefers-reduced-motion:reduce){.hero-device,.hero-phone,.waterfall,header:before,header:after{animation:none!important}}
+
 </style>
 </head>
 <body>
 
 <header>
+<div class="hero-scene" aria-hidden="true"><i class="hero-mountain m1"></i><i class="hero-mountain m2"></i><i class="hero-mountain m3"></i><i class="hero-mountain m4"></i><i class="waterfall"></i><div class="hero-device"><div class="hero-laptop"></div><div class="hero-base"></div></div><div class="hero-phone"></div></div>
 <div class="winter-sleigh" aria-hidden="true">🎅🛷</div>
 <div class="winter-peaks" aria-hidden="true"><i class="winter-peak p1"></i><i class="winter-peak p2"></i><i class="winter-peak p3"></i><i class="winter-peak p4"></i></div>
 <h1>📚 O‘RGANISH</h1>

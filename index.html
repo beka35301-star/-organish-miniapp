@@ -137,6 +137,13 @@ a{color:#80d8ff!important}
 @media(max-width:600px){header{min-height:345px!important;padding:38px 16px 145px!important}.hero-scene{height:145px}.hero-device{right:4%;top:26px;transform:scale(.72);transform-origin:top right}.hero-phone{right:calc(4% + 125px);top:43px;transform:scale(.78);transform-origin:top right}.hero-mountain{bottom:-65px}.waterfall{height:88px;left:48%}}
 @media(prefers-reduced-motion:reduce){.hero-device,.hero-phone,.waterfall,header:before,header:after{animation:none!important}}
 
+
+/* Sertifikat bo‘limi */
+#certificateForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+#certificateForm label{display:flex;flex-direction:column;gap:6px;color:#eaf3ff;font-weight:650}
+#certificateForm input,#certificateForm select{width:100%;min-width:0;padding:12px;border:1px solid #5d9bc8;border-radius:11px;background:#102e52;color:#fff;font:inherit}
+#certificateCanvas{display:block;width:100%;height:auto;max-width:900px;margin:18px auto;border-radius:12px;background:#fff}
+
 </style>
 </head>
 <body>
@@ -155,6 +162,7 @@ a{color:#80d8ff!important}
 <button onclick="showPage('library')">📚 Elektron kutubxona</button>
 <button onclick="showPage('videos')">🎥 Video darslar</button>
 <button onclick="showPage('stats')">📊 Statistika</button>
+<button onclick="showPage('certificate')">🏅 Sertifikat</button>
 <button onclick="makePPT()">📽️ PowerPoint</button>
 </nav>
 
@@ -218,6 +226,29 @@ a{color:#80d8ff!important}
 <div id="statistics"></div>
 </div>
 </section>
+
+<section id="certificate" class="hidden">
+<div class="card">
+<h2>🏅 Sertifikat yaratish</h2>
+<p class="muted">Sertifikatni istalgan paytda olishingiz mumkin. Ma’lumotlaringizni kiriting — saytingizdagi o‘rganish natijalari asosida darajangiz ham hisoblanadi.</p>
+<form id="certificateForm">
+<label>Otasining ismi<input name="father" required maxlength="60" placeholder="Masalan: Anvar o‘g‘li"></label>
+<label>Ismi<input name="firstName" required maxlength="40" placeholder="Ismingiz"></label>
+<label>Familiyasi<input name="lastName" required maxlength="50" placeholder="Familiyangiz"></label>
+<label>Sinfi<input name="grade" required maxlength="20" placeholder="Masalan: 8-A"></label>
+<label>Viloyat
+<select name="region" required>
+<option value="">Viloyatni tanlang</option>
+<option>Qoraqalpog‘iston Respublikasi</option><option>Andijon viloyati</option><option>Buxoro viloyati</option><option>Farg‘ona viloyati</option><option>Jizzax viloyati</option><option>Namangan viloyati</option><option>Navoiy viloyati</option><option>Qashqadaryo viloyati</option><option>Samarqand viloyati</option><option>Sirdaryo viloyati</option><option>Surxondaryo viloyati</option><option>Toshkent viloyati</option><option>Xorazm viloyati</option><option>Toshkent shahri</option>
+</select></label>
+<label>Tumani / shahri<input name="district" required maxlength="60" placeholder="Tuman yoki shahar nomi"></label>
+<label>Maktabi<input name="school" required maxlength="100" placeholder="Maktab nomi yoki raqami"></label>
+<button type="submit" style="grid-column:1/-1">Sertifikatni yaratish</button>
+</form>
+<div id="certificateResult" aria-live="polite"></div>
+</div>
+</section>
+
 </main>
 
 <script>
@@ -656,6 +687,68 @@ window.organishAI = organishAI;
  }
  button.addEventListener("click",search);
  input.addEventListener("keydown",e=>{if(e.key==="Enter")search();});
+})();
+</script>
+
+
+<script>
+(function(){
+ const form=document.getElementById("certificateForm");
+ const result=document.getElementById("certificateResult");
+ if(!form||!result)return;
+ function getLevel(){
+  let done=0,total=0;
+  try{
+   const p=JSON.parse(localStorage.getItem("organish_progress")||"{}");
+   const subjects=window.__organishData||null;
+   if(subjects){
+    Object.keys(subjects).forEach(s=>subjects[s].forEach((_,i)=>{total++;if(p[s+"|"+i])done++;}));
+   }else{
+    done=Object.values(p).filter(Boolean).length;
+    total=Object.keys(p).length;
+   }
+  }catch(e){}
+  const percent=total?Math.round(done/total*100):0;
+  let level="Boshlovchi";
+  if(percent>=20)level="Izlanuvchi";
+  if(percent>=40)level="Bilimga chanqoq";
+  if(percent>=60)level="Bilimdon";
+  if(percent>=80)level="Zukko";
+  if(percent>=100)level="Mukammal bilimdon";
+  return {done,total,percent,level};
+ }
+ form.addEventListener("submit",function(e){
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(form).entries());
+  const stats=getLevel();
+  const fullName=[d.firstName,d.lastName,d.father].filter(Boolean).join(" ");
+  const canvas=document.createElement("canvas");
+  canvas.width=1600;canvas.height=1100;
+  const ctx=canvas.getContext("2d");
+  const g=ctx.createLinearGradient(0,0,1600,1100);
+  g.addColorStop(0,"#0b1f48");g.addColorStop(.55,"#174b85");g.addColorStop(1,"#6b3fb1");
+  ctx.fillStyle=g;ctx.fillRect(0,0,1600,1100);
+  ctx.strokeStyle="#e8cf83";ctx.lineWidth=18;ctx.strokeRect(38,38,1524,1024);
+  ctx.strokeStyle="#e8cf83";ctx.lineWidth=3;ctx.strokeRect(62,62,1476,976);
+  ctx.textAlign="center";
+  ctx.fillStyle="#f5d98b";ctx.font="bold 48px Georgia";ctx.fillText("O‘RGANISH TA’LIM PLATFORMASI",800,170);
+  ctx.fillStyle="#ffffff";ctx.font="bold 92px Georgia";ctx.fillText("SERTIFIKAT",800,330);
+  ctx.fillStyle="#dcecff";ctx.font="36px Arial";ctx.fillText("Ushbu sertifikat quyidagi o‘quvchiga taqdim etiladi:",800,425);
+  ctx.fillStyle="#ffe39b";ctx.font="bold 62px Georgia";ctx.fillText(fullName,800,535);
+  ctx.fillStyle="#ffffff";ctx.font="34px Arial";
+  ctx.fillText("Sinf: "+d.grade+"     •     Maktab: "+d.school,800,630);
+  ctx.fillText(d.district+", "+d.region,800,690);
+  ctx.fillStyle="#9fe8ff";ctx.font="bold 48px Arial";ctx.fillText("O‘QUVCHI DARAJASI: "+stats.level.toUpperCase(),800,805);
+  ctx.fillStyle="#ffffff";ctx.font="30px Arial";
+  ctx.fillText("O‘rganilgan mavzular: "+stats.done+" / "+stats.total+" ("+stats.percent+"%)",800,870);
+  ctx.fillStyle="#f5d98b";ctx.font="28px Arial";ctx.fillText("Berilgan sana: "+new Date().toLocaleDateString("uz-UZ"),800,970);
+  result.replaceChildren();
+  const heading=document.createElement("h3");heading.textContent="🎉 Sertifikatingiz tayyor!";
+  const level=document.createElement("p");level.textContent="Sizning hozirgi darajangiz: "+stats.level+" — "+stats.percent+"%";
+  const preview=document.createElement("img");preview.id="certificateCanvas";preview.alt="O‘RGANISH sertifikati";preview.src=canvas.toDataURL("image/png");
+  const download=document.createElement("a");download.href=preview.src;download.download="Organish_sertifikat.png";download.textContent="⬇️ Sertifikatni PNG rasm sifatida yuklab olish";download.style.cssText="display:inline-block;padding:13px 18px;background:#315ee8;color:white!important;border-radius:12px;font-weight:700;text-decoration:none";
+  result.append(heading,level,preview,download);
+ });
 })();
 </script>
 

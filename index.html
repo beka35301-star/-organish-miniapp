@@ -138,6 +138,10 @@ a{color:#80d8ff!important}
 @media(prefers-reduced-motion:reduce){.hero-device,.hero-phone,.waterfall,header:before,header:after{animation:none!important}}
 
 
+/* Sertifikat selectlari: och rangli matn va ko‘rinadigan variantlar */
+#certificateForm select{background:#102e52!important;color:#fff!important;border:1px solid #70b9e8!important}
+#certificateForm select option{background:#102e52!important;color:#fff!important}
+#certificateForm select:disabled{opacity:.65;cursor:not-allowed}
 /* Sertifikat bo‘limi */
 #certificateForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 #certificateForm label{display:flex;flex-direction:column;gap:6px;color:#eaf3ff;font-weight:650}
@@ -237,11 +241,14 @@ a{color:#80d8ff!important}
 <label>Familiyasi<input name="lastName" required maxlength="50" placeholder="Familiyangiz"></label>
 <label>Sinfi<input name="grade" required maxlength="20" placeholder="Masalan: 8-A"></label>
 <label>Viloyat
-<select name="region" required>
+<select name="region" id="certificateRegion" required>
 <option value="">Viloyatni tanlang</option>
 <option>Qoraqalpog‘iston Respublikasi</option><option>Andijon viloyati</option><option>Buxoro viloyati</option><option>Farg‘ona viloyati</option><option>Jizzax viloyati</option><option>Namangan viloyati</option><option>Navoiy viloyati</option><option>Qashqadaryo viloyati</option><option>Samarqand viloyati</option><option>Sirdaryo viloyati</option><option>Surxondaryo viloyati</option><option>Toshkent viloyati</option><option>Xorazm viloyati</option><option>Toshkent shahri</option>
 </select></label>
-<label>Tumani / shahri<input name="district" required maxlength="60" placeholder="Tuman yoki shahar nomi"></label>
+<label>Tumani / shahri
+<select name="district" id="certificateDistrict" required disabled>
+<option value="">Avval viloyatni tanlang</option>
+</select></label>
 <label>Maktabi<input name="school" required maxlength="100" placeholder="Maktab nomi yoki raqami"></label>
 <button type="submit" style="grid-column:1/-1">Sertifikatni yaratish</button>
 </form>
@@ -696,7 +703,36 @@ window.organishAI = organishAI;
 (function(){
  const form=document.getElementById("certificateForm");
  const result=document.getElementById("certificateResult");
- if(!form||!result)return;
+ const regionSelect=document.getElementById("certificateRegion");
+ const districtSelect=document.getElementById("certificateDistrict");
+ if(!form||!result||!regionSelect||!districtSelect)return;
+ const districts={
+ "Qoraqalpog‘iston Respublikasi":["Amudaryo tumani","Beruniy tumani","Bo‘zatov tumani","Chimboy tumani","Ellikqal’a tumani","Kegeyli tumani","Mo‘ynoq tumani","Nukus shahri","Nukus tumani","Qonliko‘l tumani","Qorao‘zak tumani","Shumanay tumani","Taxiatosh tumani","Taxtako‘pir tumani","To‘rtko‘l tumani","Xo‘jayli tumani"],
+ "Andijon viloyati":["Andijon shahri","Andijon tumani","Asaka tumani","Baliqchi tumani","Bo‘ston tumani","Buloqboshi tumani","Izboskan tumani","Jalaquduq tumani","Marhamat tumani","Oltinko‘l tumani","Paxtaobod tumani","Qo‘rg‘ontepa tumani","Shahrixon tumani","Ulug‘nor tumani","Xo‘jaobod tumani","Xonobod shahri"],
+ "Buxoro viloyati":["Buxoro shahri","Buxoro tumani","G‘ijduvon tumani","Jondor tumani","Kogon shahri","Kogon tumani","Olot tumani","Peshku tumani","Qorako‘l tumani","Qorovulbozor tumani","Romitan tumani","Shofirkon tumani","Vobkent tumani"],
+ "Farg‘ona viloyati":["Beshariq tumani","Bog‘dod tumani","Buvayda tumani","Dang‘ara tumani","Farg‘ona shahri","Farg‘ona tumani","Furqat tumani","Marg‘ilon shahri","Oltiariq tumani","O‘zbekiston tumani","Qo‘qon shahri","Qo‘shtepa tumani","Quva tumani","Quvasoy shahri","Rishton tumani","So‘x tumani","Toshloq tumani","Uchko‘prik tumani","Yozyovon tumani"],
+ "Jizzax viloyati":["Arnasoy tumani","Baxmal tumani","Do‘stlik tumani","Forish tumani","G‘allaorol tumani","Jizzax shahri","Mirzacho‘l tumani","Paxtakor tumani","Sharof Rashidov tumani","Yangiobod tumani","Zafarobod tumani","Zarbdor tumani"],
+ "Namangan viloyati":["Chortoq tumani","Chust tumani","Davlatobod tumani","Kosonsoy tumani","Mingbuloq tumani","Namangan shahri","Namangan tumani","Norin tumani","Pop tumani","To‘raqo‘rg‘on tumani","Uchqo‘rg‘on tumani","Uychi tumani","Yangi Namangan tumani","Yangiqo‘rg‘on tumani"],
+ "Navoiy viloyati":["G‘ozg‘on shahri","Karmana tumani","Konimex tumani","Navbahor tumani","Navoiy shahri","Nurota tumani","Qiziltepa tumani","Tomdi tumani","Uchquduq tumani","Xatirchi tumani","Zarafshon shahri"],
+ "Qashqadaryo viloyati":["Chiroqchi tumani","Dehqonobod tumani","G‘uzor tumani","Kasbi tumani","Kitob tumani","Ko‘kdala tumani","Koson tumani","Mirishkor tumani","Muborak tumani","Nishon tumani","Qamashi tumani","Qarshi shahri","Qarshi tumani","Shahrisabz shahri","Shahrisabz tumani","Yakkabog‘ tumani"],
+ "Samarqand viloyati":["Bulung‘ur tumani","Ishtixon tumani","Jomboy tumani","Kattaqo‘rg‘on shahri","Kattaqo‘rg‘on tumani","Narpay tumani","Nurobod tumani","Oqdaryo tumani","Pastdarg‘om tumani","Paxtachi tumani","Payariq tumani","Qo‘shrabot tumani","Samarqand shahri","Samarqand tumani","Toyloq tumani","Urgut tumani"],
+ "Sirdaryo viloyati":["Boyovut tumani","Guliston shahri","Guliston tumani","Mirzaobod tumani","Oqoltin tumani","Sardoba tumani","Sayxunobod tumani","Shirin shahri","Sirdaryo tumani","Xovos tumani","Yangiyer shahri"],
+ "Surxondaryo viloyati":["Angor tumani","Bandixon tumani","Boysun tumani","Denov tumani","Jarqo‘rg‘on tumani","Muzrabot tumani","Oltinsoy tumani","Qiziriq tumani","Qumqo‘rg‘on tumani","Sariosiyo tumani","Sherobod tumani","Sho‘rchi tumani","Termiz shahri","Termiz tumani","Uzun tumani"],
+ "Toshkent viloyati":["Angren shahri","Bekobod shahri","Bekobod tumani","Bo‘ka tumani","Bo‘stonliq tumani","Chinoz tumani","Chirchiq shahri","Ohangaron shahri","Ohangaron tumani","Olmaliq shahri","Oqqo‘rg‘on tumani","Parkent tumani","Piskent tumani","Qibray tumani","Quyi Chirchiq tumani","Toshkent tumani","Yangiyo‘l shahri","Yangiyo‘l tumani","Zangiota tumani"],
+ "Xorazm viloyati":["Bog‘ot tumani","Gurlan tumani","Hazorasp tumani","Shovot tumani","Tuproqqal’a tumani","Urganch shahri","Urganch tumani","Xiva shahri","Xiva tumani","Xonqa tumani","Yangiariq tumani","Yangibozor tumani","Qo‘shko‘pir tumani"],
+ "Toshkent shahri":["Bektemir tumani","Chilonzor tumani","Mirobod tumani","Mirzo Ulug‘bek tumani","Olmazor tumani","Sergeli tumani","Shayxontohur tumani","Uchtepa tumani","Yakkasaroy tumani","Yangihayot tumani","Yashnobod tumani","Yunusobod tumani"]
+ };
+ function fillDistricts(){
+  const list=districts[regionSelect.value]||[];
+  districtSelect.replaceChildren();
+  const first=document.createElement("option");
+  first.value="";first.textContent=list.length?"Tumanni / shaharni tanlang":"Avval viloyatni tanlang";
+  districtSelect.appendChild(first);
+  list.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;districtSelect.appendChild(o);});
+  districtSelect.disabled=!list.length;
+ }
+ regionSelect.addEventListener("change",fillDistricts);
+ fillDistricts();
  function getLevel(){
   let done=0,total=0;
   try{
